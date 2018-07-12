@@ -68,7 +68,7 @@ There are a number of ways to skip unit tests, but you shouldn't use any of them
 * Do not use the Maven Surefire Plugin's skipTests property.
 * Do not use the Maven Surefire Plugin's excludes property.
 
-Each unit test method should perform exactly one assertion
+## Each unit test method should perform exactly one assertion
 
 There are two reasons to aim for each unit test to have exactly one assertion:
 
