@@ -185,3 +185,96 @@ There are few sites which provides good idea about writing better JUnit test cas
 https://www.petrikainulainen.net/programming/testing/writing-clean-tests-naming-matters/
 https://dzone.com/articles/7-popular-unit-test-naming
 https://howtodoinjava.com/best-practices/unit-testing-best-practices-junit-reference-guide/
+
+## Tips
+If you are using JUnit 4 dependency in your projects then use this standard Basic Test Template.
+Copy/paste and edit these templates to suit your coding style.
+```java
+package junit;
+ 
+import org.junit.*;
+import static org.junit.Assert.*;
+import java.util.*;
+ 
+public class SimpleTest {
+ 
+    private Collection collection;
+    
+    @BeforeClass
+    public static void oneTimeSetUp() {
+        // one-time initialization code        
+    }
+ 
+    @AfterClass
+    public static void oneTimeTearDown() {
+        // one-time cleanup code
+    }
+ 
+    @Before
+    public void setUp() {
+        collection = new ArrayList();
+    }
+    
+    @After
+    public void tearDown() {
+        collection.clear();
+    }
+ 
+    @Test
+    public void testEmptyCollection() {
+        assertTrue(collection.isEmpty());
+    }
+    
+    @Test
+    public void testOneItemCollection() {
+        collection.add("itemA");
+        assertEquals(1, collection.size());
+    }
+}
+```
+If you are using JUnit 5 dependency in your projects then use this standard Basic Test Template.
+Copy/paste and edit these templates to suit your coding style.
+```java
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
+class StandardTests {
+
+    @BeforeAll
+    static void initAll() {
+    }
+
+    @BeforeEach
+    void init() {
+    }
+
+    @Test
+    void succeedingTest() {
+    }
+
+    @Test
+    void failingTest() {
+        fail("a failing test");
+    }
+
+    @Test
+    @Disabled("for demonstration purposes")
+    void skippedTest() {
+        // not executed
+    }
+
+    @AfterEach
+    void tearDown() {
+    }
+
+    @AfterAll
+    static void tearDownAll() {
+    }
+}
+```
