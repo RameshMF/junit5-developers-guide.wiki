@@ -30,11 +30,9 @@ Example:
 ```
 
 ## How can I run setUp() and tearDown() code once for all of my tests?
-The desire to do this is usually a symptom of excessive coupling in your design. If two or more tests must share the same test fixture state, then the tests may be trying to tell you that the classes under test have some undesirable dependencies.
+If two or more tests must share the same test fixture state, then the tests may be trying to tell you that the classes under test have some undesirable dependencies.
 
-Refactoring the design to further decouple the classes under test and eliminate code duplication is usually a better investment than setting up a shared test fixture.
-
-But if you must...
+If multiple JUnit test classes using the same fixture data, refactor the design to create a abstract class and keep common data and extend it in respective places
 
 You can add a _@BeforeClass_ annotation to a method to be run before all the tests in a class, and a _@AfterClass_ annotation to a method to be run after all the tests in a class. Here's an example:
 ```java 
@@ -89,26 +87,162 @@ testOneItemCollection()
 tearDown()
 oneTimeTearDown()
 ```
-## Why not just use System.out.println()?
-Inserting debug statements into code is a low-tech method for debugging it. It usually requires that output be scanned manually every time the program is run to ensure that the code is doing what's expected.
 
-It generally takes less time in the long run to codify expectations in the form of an automated JUnit test that retains its value over time. If it's difficult to write a test to assert expectations, the tests may be telling you that shorter and more cohesive methods would improve your design.
+## Don't assume the order in which tests within a test case run
 
-## How often should I run my tests?
-Run all your unit tests as often as possible, ideally every time the code is changed. Make sure all your unit tests always run at 100%. Frequent testing gives you confidence that your changes didn't break anything and generally lowers the stress of programming in the dark.
+By default, JUnit executes tests in any order. To change the test execution order simply annotate your test class using _@FixMethodOrder_ and specify one of the available _MethodSorters_:
 
-For larger systems, you may just run specific test suites that are relevant to the code you're working on.
+**@FixMethodOrder(MethodSorters.JVM):** Leaves the test methods in the order returned by the JVM. This order may vary from run to run.
 
-Run all your acceptance, integration, stress, and unit tests at least once per day (or night).
+**@FixMethodOrder(MethodSorters.NAME_ASCENDING):** Sorts the test methods by method name, in lexicographic order.
+```java
+import org.junit.FixMethodOrder;
+import org.junit.Test;
+import org.junit.runners.MethodSorters;
 
-## When should tests be written?
-Tests should be written before the code. Test-first programming is practiced by only writing new code when an automated test is failing.
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+public class TestMethodOrder {
 
-Good tests tell you how to best design the system for its intended use. They effectively communicate in an executable format how to use the software. They also prevent tendencies to over-build the system based on speculation. When all the tests pass, you know you're done!
+    @Test
+    public void testA() {
+        System.out.println("first");
+    }
+    @Test
+    public void testB() {
+        System.out.println("second");
+    }
+    @Test
+    public void testC() {
+        System.out.println("third");
+    }
+}
+```
+Above code will execute the test methods in the order of their names, sorted in ascending order.
 
-Whenever a customer test fails or a bug is reported, first write the necessary unit test(s) to expose the bug(s), then fix them. This makes it almost impossible for that particular bug to resurface later.
+## Do not skip unit tests
+I got suggestion from many developers saying that Unit tests that are skipped provides no benefit, but still have to be checked out of source control and compiled. Instead of skipping unit tests, remove them from source control.
 
-Test-driven development is a lot more fun than writing tests after the code seems to be working. Give it a try!
+There are a number of ways to skip unit tests, but you shouldn't use any of them:
 
-https://junit.org/junit4/faq.html#overview_1
+* Do not use JUnit's @Ignore annotation.
+* Do not use Maven's maven.test.skip property.
+* Do not use the Maven Surefire Plugin's skipTests property.
+* Do not use the Maven Surefire Plugin's excludes property.
 
+Each unit test method should perform exactly one assertion
+
+There are two reasons to aim for each unit test to have exactly one assertion:
+
+* When a unit test fails, it is much easier to determine what went wrong. If a failed unit test has three assertions, further effort is required to determine which one failed. If a failed unit test has only one assertion, no such effort is required.
+
+* When a unit test performs more than one assertion, it is not guaranteed that all of the assertions occur. In particular, if an unchecked exception occurs, the assertions after the exception do not happen; instead, JUnit marks the unit test method as having an error and proceeds to the next test method. Therefore, strive for one assertion per test method.
+
+## Use the most appropriate assertion methods
+Unit has many assertion methods - _assertEquals, assertTrue, assertFalse, assertNull, assertNotNull, assertArrayEquals, assertSame_. Know the assertions in the latest version of JUnit and use the most appropriate one to have the most readable test code. Check out my up-to date version [JUnit 5 Developer Guide](http://java-developers-guide.blogspot.com/p/junit-5.html).
+
+## Put assertion parameters in the proper order
+Some time we do small mistakes like passing the parameters to asserts. The parameters to JUnit's assertions are:
+```
+expected
+actual
+```
+For example, use assertEquals(expected, actual) rather than assertEquals(actual, expected). 
+Ordering the parameters correctly ensures that JUnit's messages are accurate.
+
+## Use @Before and @After annotations
+
+Don't initialize the object's in constructor instead use @Before and @After annotations to setup and destroy the objects.
+check out [JUnit 5 Standard Test Class Basic Template](http://java-developers-guide.blogspot.com/2018/07/junit-5-standard-test-class-basic-template1.html) 
+
+## JUnit Test Naming Conventions
+Developers prefer different naming Conventions to name their test cases.
+I Personal prefer below approach and follow in my day to day project work:
+Name test class using this formula:
+```
+[The name of the tested class]Test
+```
+For examples:
+```
+UserServiceImplTest
+UserRepositoyTest
+CustomerDaoTest
+```
+The benefit of this approach is that if a test fails, this rule helps us figure out which class is broken without reading the test code.
+
+To name test methods I prefer [GivenWhenThen](https://martinfowler.com/bliki/GivenWhenThen.html)
+* The _given_ part describes the state of the world before you begin the behavior you're specifying in this scenario. You can think of it as the pre-conditions to the test.
+* The _when_ section is that behavior that you're specifying.
+* Finally the _then_ section describes the changes you expect due to the specified behavior.
+Formula:
+```
+Given_Preconditions_When_StateUnderTest_Then_ExpectedBehavior
+```
+Example:
+```
+Given_UserIsAuthenticated_When_InvalidAccountNumberIsUsedToWithdrawMoney_Then_TransactionsWillFail
+whenTaskSubmitted_ThenFutureResultObtained()
+whenUsingAgeComparator_thenSortedList()
+```
+There are many other ways to name the Test Classes and test methods.
+Refer these articles for more reference:
+[https://dzone.com/articles/7-popular-unit-test-naming](https://dzone.com/articles/7-popular-unit-test-naming)
+
+[https://www.petrikainulainen.net/programming/testing/writing-clean-tests-naming-matters/](https://www.petrikainulainen.net/programming/testing/writing-clean-tests-naming-matters/)
+
+## Create unit tests that target exceptions
+If some of your test cases, which expect the exceptions to be thrown from application, use “expected” attribute like this. try avoiding catching exception in catch block and using fail/ or asset method to conclude the test.
+```java
+@Test(expected=SomeDomainSpecificException.SubException.class)
+```
+Read more on:
+[JUnit 4 Exception Testing Example](http://java-developers-guide.blogspot.com/2018/07/junit-4-exception-testing-example.html)
+
+[JUnit 5 Exception Testing with Example](http://java-developers-guide.blogspot.com/2018/07/junit-5-exception-testing-with-example.html)
+
+## Aggregating Tests in Suites
+JUnit framework provides facility to run multiple Test Classes at a time using Suite as a runner.
+We can combine the test classes by feature ot modules and run respective Test Classes using Suite Runner.
+
+For Example:
+```java
+package com.developersguide.junit.suites;
+
+import org.junit.runner.RunWith;
+import org.junit.runners.Suite;
+
+@RunWith(Suite.class)
+@Suite.SuiteClasses({
+  LoginServiceTest.class,
+  UserServiceTest.class,
+})
+public class SuiteTest {
+
+}
+```
+Read more on : [Aggregating Tests in Suites](http://java-developers-guide.blogspot.com/2018/07/junit-4-aggregating-tests-in-suites.html)
+
+## Migrate from JUnit 4 to JUnit 5
+I believe that maintaining libraries up-to date is very important.
+
+### Advantage of JUnit 5 over JUnit 4
+* The entire JUnit 4 framework was contained in a single jar library. The whole library needs to be imported even when only a particular feature is required. In JUnit 5, we get more granularity and can import only what is necessary
+* One test runner can only execute tests in JUnit 4 at a time (e.g. SpringJUnit4ClassRunner or Parameterized ). JUnit 5 allows multiple runners to work simultaneously
+* JUnit 4 never advanced beyond Java 7, missing out on a lot of features from Java 8. JUnit 5 makes good use of Java 8 features The idea behind JUnit 5 was to completely rewrite JUnit 4 to solve most of these drawbacks
+
+Read more about migration from JUnit 4 to JUnit 5 on
+
+http://www.baeldung.com/junit-5-migration
+
+These are the few major best practices or better design of writing JUnit test cases.
+There are also few guidelines I referred from few sites:
+* Ensure that test code is separated from production code
+* Do not print anything out in unit tests
+* Do not use static members in a test class. If you have used then re-initialize for each test case
+* All methods, regardless of visibility, should have appropriate unit tests
+* Write tests for methods that have the fewest dependencies first, and work your way up
+
+There are few sites which provides good idea about writing better JUnit test casese:
+
+https://www.petrikainulainen.net/programming/testing/writing-clean-tests-naming-matters/
+https://dzone.com/articles/7-popular-unit-test-naming
+https://howtodoinjava.com/best-practices/unit-testing-best-practices-junit-reference-guide/
