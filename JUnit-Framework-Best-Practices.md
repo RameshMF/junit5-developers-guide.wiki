@@ -21,7 +21,7 @@ Example:
         └── resources
 ```
 
-Related Developer Guides You may refer:
+Related developers guide you may refer:
 
 [JUnit 4 Developer Guide](http://java-developers-guide.blogspot.com/p/junit-4.html)
 
