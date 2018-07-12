@@ -1,11 +1,3 @@
-## What is JUnit?
-JUnit is a simple, open source framework to write and run repeatable tests. It is an instance of the xUnit architecture for unit testing frameworks. JUnit features include:
-
-Assertions for testing expected results
-Test fixtures for sharing common test data
-Test runners for running tests
-JUnit was originally written by Erich Gamma and Kent Beck.
-
 ## Organizing Tests
 
 The better way is to place the tests in a separate parallel directory structure with package alignment.
@@ -29,64 +21,11 @@ Example:
         └── resources
 ```
 
-## How can I run setUp() and tearDown() code once for all of my tests?
-If two or more tests must share the same test fixture state, then the tests may be trying to tell you that the classes under test have some undesirable dependencies.
+Related Developer Guides You may refer:
 
-If multiple JUnit test classes using the same fixture data, refactor the design to create a abstract class and keep common data and extend it in respective places
+[JUnit 4 Developer Guide](http://java-developers-guide.blogspot.com/p/junit-4.html)
 
-You can add a _@BeforeClass_ annotation to a method to be run before all the tests in a class, and a _@AfterClass_ annotation to a method to be run after all the tests in a class. Here's an example:
-```java 
-import org.junit.*;
-import static org.junit.Assert.*;
-import java.util.*;
- 
-public class SimpleTest {
- 
-    private Collection collection;
-    
-    @BeforeClass
-    public static void oneTimeSetUp() {
-        // one-time initialization code        
-    }
- 
-    @AfterClass
-    public static void oneTimeTearDown() {
-        // one-time cleanup code
-    }
- 
-    @Before
-    public void setUp() {
-        collection = new ArrayList();
-    }
-    
-    @After
-    public void tearDown() {
-        collection.clear();
-    }
- 
-    @Test
-    public void testEmptyCollection() {
-        assertTrue(collection.isEmpty());
-    }
-    
-    @Test
-    public void testOneItemCollection() {
-        collection.add("itemA");
-        assertEquals(1, collection.size());
-    }
-}
-```
-Given this test, the methods will execute in the following order:
-```
-oneTimeSetUp()
-setUp()
-testEmptyCollection()
-tearDown()
-setUp()
-testOneItemCollection()
-tearDown()
-oneTimeTearDown()
-```
+[JUnit 5 Developer Guide](http://java-developers-guide.blogspot.com/p/junit-5.html)
 
 ## Don't assume the order in which tests within a test case run
 
