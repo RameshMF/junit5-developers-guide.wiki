@@ -2,6 +2,13 @@ In this article, we will learn how to check two array objects are equal. assertA
 
 There are many overloaded version of assertArrayEquals() methods present in [org.junit.jupiter.api.Assertions](https://junit.org/junit5/docs/current/api/org/junit/jupiter/api/Assertions.html) class.
 
+Let me list out tools and technologies that i have used to develop JUnit 5 assertArrayEquals Example.
+## Tools and Technologies Used
+1. Eclipse photon (only this eclipse version supports JUnit 5)
+2. Maven
+3. JUnit 5
+4. JDK 8 or later
+
 ## assertArrayEquals() Method Overview
 assertArrayEquals() method asserts that two object arrays are equal. If they are not, an _AssertionError_ is thrown. If expected and actual are null, they are considered equal.
 
