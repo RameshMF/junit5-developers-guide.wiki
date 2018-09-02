@@ -3,12 +3,12 @@ assertAll() method belongs to JUnit 5 _org.junit.jupiter.api.Assertions_ Class. 
 
 ## assertAll() Methods
 There six overloaded versions of assertAll static methods.
-static void	assertAll​(String heading, Collection<Executable> executables) - Asserts that all supplied executables do not throw exceptions.
-static void	assertAll​(String heading, Stream<Executable> executables) - Asserts that all supplied executables do not throw exceptions.
-static void	assertAll​(String heading, Executable... executables) - Asserts that all supplied executables do not throw exceptions.
-static void	assertAll​(Collection<Executable> executables) - Asserts that all supplied executables do not throw exceptions.
-static void	assertAll​(Stream<Executable> executables) - Asserts that all supplied executables do not throw exceptions.
-static void	assertAll​(Executable... executables) - Asserts that all supplied executables do not throw exceptions.
+1. static void	assertAll​(String heading, Collection<Executable> executables) - Asserts that all supplied executables do not throw exceptions.
+1. static void	assertAll​(String heading, Stream<Executable> executables) - Asserts that all supplied executables do not throw exceptions.
+1. static void	assertAll​(String heading, Executable... executables) - Asserts that all supplied executables do not throw exceptions.
+1. static void	assertAll​(Collection<Executable> executables) - Asserts that all supplied executables do not throw exceptions.
+1. static void	assertAll​(Stream<Executable> executables) - Asserts that all supplied executables do not throw exceptions.
+1. static void	assertAll​(Executable... executables) - Asserts that all supplied executables do not throw exceptions.
 
 ## assertAll​ Example
 In a grouped assertion all assertions are executed, and any failures will be reported together.
